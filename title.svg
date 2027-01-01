@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 130">
+<defs>
+<g id="letters" stroke="currentColor" fill="none" stroke-width="6.2" stroke-linecap="square" stroke-linejoin="miter">
+<path d="M17 44V108M17 78H31L56 44M31 78L58 108"/>
+<g id="r"><path d="M80 108V44H97C125 44 125 76 98 76L121 108"/><path stroke-width="1.5" d="M96 48Q114 48 113 61"/></g>
+<g id="a"><path d="M141 108L160 49L179 108"/><path stroke-width="1.9" d="M150 80L157 89L165 82L171 89"/></g>
+<path d="M224 44V91C224 116 194 114 193 97"/><path stroke-width="1.35" d="M220 50Q216 50 216 55V105M215 61Q211 61 211 66V108M196 100Q202 112 218 104"/>
+<g id="i"><path d="M246 44H274M260 44V108M246 108H274"/></g>
+<path d="M298 108V46L339 104V44"/><use href="#a" x="217"/>
+<path d="M449 44H486L448 108H487M501 44L520 104L539 44"/><use href="#i" x="309"/>
+<use href="#r" x="524"/><use href="#a" x="518"/><path d="M699 44H739M719 44V108"/>
+<g stroke-width="1.8"><circle cx="258" cy="21" r="11"/><circle cx="278" cy="21" r="5"/><circle cx="268" cy="6" r="3"/><circle cx="260" cy="6" r="1.4"/><circle cx="261" cy="17" r="1.5" fill="currentColor"/>
+<path d="M448 106Q451 82 472 54M453 90L451 77M458 80L456 66M464 69L464 59M448 99L446 86"/>
+</g><path stroke="none" fill="currentColor" d="M551 32L577 12H586L560 32ZM606 11H613L625 26L638 11H645L628 32H622Z"/>
+</g></defs>
+<use href="#letters" color="#18243e" x="2" y="6"/><use href="#letters" color="#93aac2" y="2"/><use href="#letters" color="#fffdf3"/>
+</svg>
