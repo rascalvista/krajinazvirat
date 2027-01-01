@@ -21,3 +21,15 @@ dialog::backdrop{background:#10203988}
 @media(max-width:849px){body.score:has(#view) header{display:none}body.score:has(#view) main{margin:0;padding-top:6px;min-height:100svh;border-radius:0}}
 .tile:active{transform:translate(-50%,-50%) scale(.97)}
 .family{border-top:1px solid var(--line);padding:10px 0}.family strong{display:flex;gap:12px;align-items:center;text-transform:uppercase;letter-spacing:1px;font-size:15px}.family button,.scores button{border:1px solid var(--line);background:#fffdf6;margin:3px 4px 2px 0;font-size:17px;padding:8px 11px}.family button:hover,.scores button:hover{background:#edf1df}.animal{padding:7px 0 11px;border-bottom:1px solid var(--line)}.animal .row button{padding:5px 6px}.scores{display:flex}.scores button{flex:1;min-width:0;padding:8px 2px}.scores button[aria-pressed=true]{background:#205888;color:white;border-color:#205888}.animal .coin,.family .coin{width:30px;height:29px}.animal svg,.family svg{width:19px;height:19px}
+.choosefile{position:relative;overflow:hidden;padding:7px;cursor:pointer;font-size:16px}
+.choosefile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.lens{position:fixed;inset:0;background:#102e36;color:ivory;z-index:20;display:flex;flex-direction:column;align-items:center;padding:max(env(safe-area-inset-top),12px) 14px max(env(safe-area-inset-bottom),12px);overflow:auto}
+.lens>*{width:min(100%,560px);flex:none}.lens p{font-size:16px;margin:6px 0 12px}.lens button:hover{background:#306166}
+#finder{position:relative;flex:0 1 auto;min-height:120px;display:grid;place-items:center;overflow:hidden;border-radius:16px;background:#102e36;max-height:62dvh}
+#finder video,#finder canvas{width:100%;height:100%;object-fit:contain;grid-area:1/1;min-height:0;max-height:62dvh}
+#finder canvas{position:absolute;inset:0}#finder.ready{outline:3px solid #75ecad}
+.lens label{font-size:16px}.lens input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#287e6c}
+#gauge{text-align:center;padding:8px 0;font-size:16px}.snap{background:#ffdf8a;color:#153a37;padding:12px 18px}.lens .snap:hover{background:#f8cc6f}
+.stability{height:5px;border-radius:6px;overflow:hidden;background:#486274;margin-bottom:10px}.stability i{display:block;width:0;height:100%;background:#75ecad}
+#heights,#evidence{padding:10px 0}#heights button.primary{margin-top:10px;padding:12px;font-size:15px}#heights details{font-size:15px;margin-bottom:0}#heights .quiet,#evidence p{margin:5px 0}
+.cube,.deduced{position:absolute;right:2%;top:0;width:28%;aspect-ratio:1;border-radius:3px;background:linear-gradient(145deg,#fff1ad,#e88d08 58%,#994807);border:1px solid #fff2bb;box-shadow:0 1px 3px #4c2318aa}.deduced{top:auto;bottom:0;right:auto;left:1%;font-size:12px;line-height:1;background:#effadf;color:#285634;border-radius:50%;display:grid;place-items:center;font-style:normal}

@@ -1,17 +1,17 @@
 let job,requestId=0,working,marks=[]
 const player=()=>g.ps[idx],by=id=>document.getElementById(id)
-function stopScan(){requestId++;job?.terminate();job=null}
+function stopScan(){endCamera();requestId++;job?.terminate();job=null}
 function picker(text){return '<label class="primary scanpick">'+icon('camera')+text+'<input type="file" accept="image/*" aria-label="'+text+'" onchange="readPhoto(this)"></label>'}
 function scan(i){
  stopScan();idx=i
  let p=player(),ready=p.grid&&p.grid.length===layout(g.side).length
  show(title(esc(name(p,i)),btn('Zpět','setup()','textbtn'))+'<div class="tabs">'+g.ps.map((q,j)=>btn(esc(name(q,j))+(q.grid||sum(q)?' · '+sum(q):''),'scan('+j+')',j===i?'on':'')).join('')+'</div><div id="view"></div>',true)
  if(ready){review();return}
- by('view').innerHTML='<h3>Vyfoť krajinu i karty</h3><p>Foť shora, horní hranu desky drž vodorovně. Deska by měla zabrat aspoň třetinu šířky fotky. Všechny karty otoč stejně a nech mezi nimi mezery.</p>'+picker('Vyfotit nebo vybrat fotku')+'<p class="quiet">Zpracování probíhá v telefonu. Fotka se nikam neposílá. Porovnávám 32 karet základní hry. Duchy přírody doplň ručně.</p>'+btn('Zadat ručně'+(sum(p)?' · '+sum(p)+' b.':''),'edit(idx)','manual')
+ by('view').innerHTML='<h3>Vyfoť krajinu i karty</h3><p>Foť shora, horní hranu desky drž vodorovně. Deska by měla zabrat aspoň třetinu šířky fotky. Všechny karty otoč stejně a nech mezi nimi mezery.</p>'+cameraLinks(0)+'<p class="quiet">Zpracování probíhá v telefonu. Fotka se nikam neposílá. Porovnávám 32 karet základní hry. Duchy přírody doplň ručně.</p>'+btn('Zadat ručně'+(sum(p)?' · '+sum(p)+' b.':''),'edit(idx)','manual')
 }
 async function readPhoto(input){
  let file=input.files[0];if(!file)return
- if((player().grid||sum(player()))&&!confirm('Nahradit bodování tohoto hráče, pokud se načte nová deska?')){input.value='';return}
+ if((player().grid||sum(player()))&&!confirm('Nahradit bodování tohoto hráče, pokud se načte nová deska?')){input.value='';if(by('finder'))scan(idx);return}
  stopScan();let token=requestId,url=URL.createObjectURL(file)
  by('view').innerHTML='<p>Načítám fotku…</p>'
  try{
@@ -37,8 +37,8 @@ function runScan(fixed=null){
  if(r.failed)return failed()
  if(r.progress){by('phase').textContent='Porovnávám karty a kostičky…';return}
  stopScan()
- let p=player()
- p.grid=r.cells.map(a=>({x:a.x,y:a.y,t:a.t,h:a.h,uncertain:a.conf<10||[1,2,4].includes(a.t)}))
+ let p=player();delete p.front;delete p.back
+ p.grid=r.cells.map(a=>({x:a.x,y:a.y,t:a.t,h:a.h,base:a.h,cube:a.cube,weak:a.conf<10,uncertain:a.conf<10||[1,2,4].includes(a.t)}))
  p.cards=r.cards;p.v=terrain(p.grid,g.side);save();review()
  }
  job.postMessage({...working,fixed})
@@ -61,20 +61,22 @@ function mark(t,h){return (t===6?'◉':t===0?'–':icon(['','tree','mount','fiel
 function shade(t){return 'background:'+colors[t]+';color:'+([0,3].includes(t)?'#543f29':'white')+';'}
 function drawGrid(){
  let p=player(),x=g.side?6:4,y=g.side?3:4,w=x*.866+1.25,h=y+1.25
- by('grid').innerHTML='<div class="mosaic" style="aspect-ratio:'+w+'/'+h+'">'+p.grid.map((a,j)=>'<button aria-label="'+kinds[a.t]+' '+a.h+', políčko '+(j+1)+'" onclick="chooseTile('+j+')" class="tile '+(a.uncertain?'check':'')+'" style="'+shade(a.t)+'left:'+(50+a.x*.866/w*100)+'%;top:'+(50+a.y/h*100)+'%;width:'+89/w+'%">'+mark(a.t,a.h)+'</button>').join('')+'</div>'
+ by('grid').innerHTML='<div class="mosaic" style="aspect-ratio:'+w+'/'+h+'">'+p.grid.map((a,j)=>'<button aria-label="'+kinds[a.t]+' '+a.h+', políčko '+(j+1)+'" onclick="chooseTile('+j+')" class="tile '+(a.uncertain?'check':'')+'" style="'+shade(a.t)+'left:'+(50+a.x*.866/w*100)+'%;top:'+(50+a.y/h*100)+'%;width:'+89/w+'%">'+mark(a.t,a.h)+(a.cube?'<i class=cube aria-label=kostička></i>':'')+(a.reason?'<i class=deduced>✓</i>':'')+'</button>').join('')+'</div>'
 }
 function chooseTile(j){
  let dialog=by('pick')
  dialog.innerHTML='<div class="row"><h3>Co je na políčku?</h3>'+btn(icon('close'),"by('pick').close()")+'</div><div class="choice">'+[[1,1],[2,1],[1,2],[2,2],[1,3],[2,3],[3,1],[5,1],[4,2],[4,1],[6,1],[0,1]].map(([t,h])=>btn('<span class="key" style="'+shade(t)+'">'+mark(t,h)+'</span>'+(t===4&&h===1?'Jen červený':kinds[t]+(t===1||t===2?' × '+h:'')),'tile('+j+','+t+','+h+')')).join('')+'</div>'
+ let a=player().grid[j]
+ dialog.innerHTML+=(a.reason?'<p class="quiet">'+a.reason+'</p>':'')+(a.t&&a.t!==6?btn(a.cube?'Odebrat kostičku':'Přidat kostičku','toggleCube('+j+')','photo'):'')+(a.lock?btn('Vrátit automatický odhad','unlock('+j+')','manual'):'')
  dialog.showModal()
 }
-function tile(j,t,h){by('pick').close();let p=player();Object.assign(p.grid[j],{t,h,uncertain:false});p.v=terrain(p.grid,g.side);drawGrid();update()}
+function tile(j,t,h){by('pick').close();let p=player();Object.assign(p.grid[j],{t,h,uncertain:false,lock:true,weak:false,front:null,back:null,cube:!!t&&t!==6&&p.grid[j].cube});p.v=terrain(p.grid,g.side);drawGrid();update()}
 function review(){
  let p=player()
- by('view').innerHTML='<div class="scanhead row"><b>Zkontroluj odhad</b><strong id="points"></strong></div><div id="grid"></div><dialog id="pick"></dialog><div class="quiet">Klepnutím opravíš políčko. Číslo udává výšku. Ověř hlavně přerušovaně označené žetony a výšky sloupků.</div>'+(photos[idx]?'<details><summary>Porovnat s fotkou</summary><img src="'+photos[idx]+'" alt="Původní krajina">'+(working?.url===photos[idx]?btn('Zaměřit tři rohy znovu','align()'):'')+'</details>':'')+'<h3>Karty zvířat</h3><div class="quiet">Zkontroluj počet karet a body. Vyber nejvyšší odkryté číslo, nebo 0, když jsou všechna zakrytá. Klepnutím na název změníš zvíře.</div><div id="cards"></div>'+btn(icon('plus')+'Přidat kartu','cardPicker()','textbtn')+'<div id="summary"></div>'+btn(idx<g.ps.length-1?'Potvrdit a pokračovat':'Potvrdit a vyhodnotit','advance()','primary')+btn('Nová fotka','rescan()','manual')+btn('Přejít na ruční zadání','manual()','manual')
- drawGrid();cards();update();window.scrollTo(0,0)
+ by('view').innerHTML='<div class="scanhead row"><b>Zkontroluj odhad</b><strong id="points"></strong></div><div id="heights"></div><div id="grid"></div><div id="evidence"></div><dialog id="pick"></dialog><div class="quiet">Klepnutím opravíš políčko. Číslo udává výšku. Ověř hlavně přerušovaně označené žetony a výšky sloupků.</div>'+(photos[idx]?'<details><summary>Porovnat s fotkou</summary><img src="'+photos[idx]+'" alt="Původní krajina">'+(working?.url===photos[idx]?btn('Zaměřit tři rohy znovu','align()'):'')+'</details>':'')+'<h3>Karty zvířat</h3><div class="quiet">Zkontroluj počet karet a body. Vyber nejvyšší odkryté číslo, nebo 0, když jsou všechna zakrytá. Klepnutím na název změníš zvíře.</div><div id="cards"></div>'+btn(icon('plus')+'Přidat kartu','cardPicker()','textbtn')+'<div id="summary"></div>'+btn(idx<g.ps.length-1?'Potvrdit a pokračovat':'Potvrdit a vyhodnotit','advance()','primary')+btn('Nová fotka','rescan()','manual')+btn('Přejít na ruční zadání','manual()','manual')
+ cards();update();window.scrollTo(0,0)
 }
-function rescan(){by('view').innerHTML=picker('Vyfotit znovu')+btn('Zpět','scan(idx)')}
+function rescan(){by('view').innerHTML=cameraLinks(0)+btn('Zpět','scan(idx)')}
 function manual(){delete player().grid;edit(idx)}
 function advance(){if(player().cards.some(a=>a[1]===null)){alert('U nejasné karty vyber počet bodů.');return}if(idx<g.ps.length-1)scan(idx+1);else results()}
 function addCard(){player().cards.push(['',0]);cards();update()}
