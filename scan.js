@@ -7,7 +7,7 @@ function scan(i){
  let p=player(),ready=p.grid&&p.grid.length===layout(g.side).length
  show(title(esc(name(p,i)),btn('Zpět','setup()','textbtn'))+'<div class="tabs">'+g.ps.map((q,j)=>btn(esc(name(q,j))+(q.grid||sum(q)?' · '+sum(q):''),'scan('+j+')',j===i?'on':'')).join('')+'</div><div id="view"></div>',true)
  if(ready){review();return}
- by('view').innerHTML='<h3>Vyfoť krajinu i karty</h3><p>Foť shora, horní hranu desky drž vodorovně. Deska by měla zabrat aspoň třetinu šířky fotky. Všechny karty otoč stejně a nech mezi nimi mezery.</p>'+picker('Vyfotit nebo vybrat fotku')+'<p class="quiet">Zpracování probíhá v telefonu. Fotka se nikam neposílá. Zatím poznám pět karet ze zkušební partie.</p>'+btn('Zadat ručně'+(sum(p)?' · '+sum(p)+' b.':''),'edit(idx)','manual')
+ by('view').innerHTML='<h3>Vyfoť krajinu i karty</h3><p>Foť shora, horní hranu desky drž vodorovně. Deska by měla zabrat aspoň třetinu šířky fotky. Všechny karty otoč stejně a nech mezi nimi mezery.</p>'+picker('Vyfotit nebo vybrat fotku')+'<p class="quiet">Zpracování probíhá v telefonu. Fotka se nikam neposílá. Porovnávám 32 karet základní hry. Duchy přírody doplň ručně.</p>'+btn('Zadat ručně'+(sum(p)?' · '+sum(p)+' b.':''),'edit(idx)','manual')
 }
 async function readPhoto(input){
  let file=input.files[0];if(!file)return
@@ -71,11 +71,30 @@ function chooseTile(j){
 function tile(j,t,h){by('pick').close();let p=player();Object.assign(p.grid[j],{t,h,uncertain:false});p.v=terrain(p.grid,g.side);drawGrid();update()}
 function review(){
  let p=player()
- by('view').innerHTML='<div class="scanhead row"><b>Zkontroluj odhad</b><strong id="points"></strong></div><div id="grid"></div><dialog id="pick"></dialog><div class="quiet">Klepnutím opravíš políčko. Číslo udává výšku. Ověř hlavně přerušovaně označené žetony a výšky sloupků.</div>'+(photos[idx]?'<details><summary>Porovnat s fotkou</summary><img src="'+photos[idx]+'" alt="Původní krajina">'+(working?.url===photos[idx]?btn('Zaměřit tři rohy znovu','align()'):'')+'</details>':'')+'<h3>Karty zvířat</h3><div class="quiet">Zkontroluj počet karet a body. Zatím poznám dravce, lososy, papouška, ježka a vydru. Chybějící karty přidej.</div><div id="cards"></div>'+btn(icon('plus')+'Přidat kartu','addCard()','textbtn')+'<div id="summary"></div>'+btn(idx<g.ps.length-1?'Potvrdit a pokračovat':'Potvrdit a vyhodnotit','advance()','primary')+btn('Nová fotka','rescan()','manual')+btn('Přejít na ruční zadání','manual()','manual')
+ by('view').innerHTML='<div class="scanhead row"><b>Zkontroluj odhad</b><strong id="points"></strong></div><div id="grid"></div><dialog id="pick"></dialog><div class="quiet">Klepnutím opravíš políčko. Číslo udává výšku. Ověř hlavně přerušovaně označené žetony a výšky sloupků.</div>'+(photos[idx]?'<details><summary>Porovnat s fotkou</summary><img src="'+photos[idx]+'" alt="Původní krajina">'+(working?.url===photos[idx]?btn('Zaměřit tři rohy znovu','align()'):'')+'</details>':'')+'<h3>Karty zvířat</h3><div class="quiet">Zkontroluj počet karet a body. Vyber nejvyšší odkryté číslo, nebo 0, když jsou všechna zakrytá. Klepnutím na název změníš zvíře.</div><div id="cards"></div>'+btn(icon('plus')+'Přidat kartu','cardPicker()','textbtn')+'<div id="summary"></div>'+btn(idx<g.ps.length-1?'Potvrdit a pokračovat':'Potvrdit a vyhodnotit','advance()','primary')+btn('Nová fotka','rescan()','manual')+btn('Přejít na ruční zadání','manual()','manual')
  drawGrid();cards();update();window.scrollTo(0,0)
 }
 function rescan(){by('view').innerHTML=picker('Vyfotit znovu')+btn('Zpět','scan(idx)')}
 function manual(){delete player().grid;edit(idx)}
-function advance(){if(player().cards.some(a=>a[1]===null)){alert('U nejasné karty doplň odkryté číslo.');return}if(idx<g.ps.length-1)scan(idx+1);else results()}
+function advance(){if(player().cards.some(a=>a[1]===null)){alert('U nejasné karty vyber počet bodů.');return}if(idx<g.ps.length-1)scan(idx+1);else results()}
 function addCard(){player().cards.push(['',0]);cards();update()}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.body.insertAdjacentHTML('beforeend','<div id="offline" class="quiet" style="position:fixed;bottom:2px;right:5px;font-size:12px;background:#fff9eb;padding:2px 6px;border-radius:4px;pointer-events:none">Připraveno offline</div>');setTimeout(()=>by('offline')?.remove(),4500)}).catch(()=>{}))
+const suits=['','Voda','Budovy','Stromy','Hory','Pole']
+function cardPicker(replace=-1){
+ let dlg=by('pick')
+ dlg.innerHTML='<div class="row"><h3>Vyber kartu</h3>'+btn(icon('close'),"by('pick').close()")+'</div><p class="quiet">Podle barvy pravého okraje karty</p>'+suits.slice(1).map((s,j)=>'<section class="family"><strong>'+coin([1,3,0,4,2][j])+s+'</strong><div>'+catalog.map(([n,v,c],i)=>c===j+1?btn(n,'selectAnimal('+i+','+replace+')'):'').join('')+'</div></section>').join('')+btn('Jiná karta · ručně',"by('pick').close();addCard()",'textbtn')
+ dlg.showModal();dlg.scrollTop=0
+}
+function selectAnimal(i,j){
+ let [n,values]=catalog[i],a=player().cards
+ if(a.some(([k],l)=>l!==j&&k===n)){alert('Tuhle kartu už máš v seznamu.');return}
+ if(j<0)j=a.length===1&&!a[0][0]&&!a[0][1]?0:a.length
+ a[j]=[n,null]
+ by('pick').close();cards();update();by('animal'+j).scrollIntoView({block:'center'})
+}
+function pickScore(j,n){player().cards[j][1]=n;cards();update()}
+function animalLine(a,j){
+ let c=catalog.find(([name])=>name===a[0])
+ if(!c)return ''
+ return '<div class="animal" id="animal'+j+'"><div class="row">'+btn(coin([0,1,3,0,4,2][c[2]])+c[0],'cardPicker('+j+')')+'<span class="grow"></span>'+remove('player().cards.splice('+j+',1);cards();update()')+'</div><div class="scores">'+[0,...c[1].slice().reverse()].map(v=>'<button aria-pressed="'+(v===a[1])+'" onclick="pickScore('+j+','+v+')">'+v+'</button>').join('')+'</div></div>'
+}
